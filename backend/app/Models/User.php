@@ -31,4 +31,29 @@ class User extends Authenticatable
             'valide' => 'boolean',
         ];
     }
+
+    public function favoris()
+{
+    return $this->belongsToMany(Station::class, 'favoris')->withTimestamps();
+}
+
+public function signalements()
+{
+    return $this->hasMany(Signalement::class);
+}
+
+public function avis()
+{
+    return $this->hasMany(Avis::class);
+}
+
+public function confirmations()
+{
+    return $this->hasMany(Confirmation::class);
+}
+
+public function commandesGaz()
+{
+    return $this->hasMany(CommandeGaz::class);
+}
 }
