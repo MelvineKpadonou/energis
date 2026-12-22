@@ -5,6 +5,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StationController;
 use App\Http\Controllers\FavoriController;
+use App\Http\Controllers\SignalementController;
 use App\Models\Produit;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -21,4 +22,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/favoris', [FavoriController::class, 'index']);
     Route::post('/favoris/{station}', [FavoriController::class, 'store']);
     Route::delete('/favoris/{station}', [FavoriController::class, 'destroy']);
+    Route::get('/signalements', [SignalementController::class, 'index']);
+    Route::post('/signalements', [SignalementController::class, 'store'])->middleware('throttle:10,1');
 });

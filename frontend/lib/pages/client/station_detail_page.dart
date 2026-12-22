@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+
 import '../../models/station.dart';
 import '../../services/station_service.dart';
 import '../../widgets/station_card.dart';
+import 'signalement_sheet.dart';
 
 class StationDetailPage extends StatefulWidget {
   final int stationId;
@@ -63,7 +65,21 @@ class _StationDetailPageState extends State<StationDetailPage> {
       if (!mounted) return;
       setState(() => _enCours = false);
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Action impossible, réessaie')));
+        const SnackBar(content: Text('Action impossible, réessaie')),
+      );
+    }
+  }
+
+  Future<void> _signaler(Station s) async {
+    final envoye = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => SignalementSheet(station: s),
+    );
+    if (envoye == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Merci, ton signalement a été envoyé')),
+      );
     }
   }
 
@@ -99,28 +115,33 @@ class _StationDetailPageState extends State<StationDetailPage> {
           children: [
             const Icon(Icons.star, color: Colors.amber),
             const SizedBox(width: 8),
-            Text(s.nbAvis > 0 && s.noteMoyenne != null
-                ? '${s.noteMoyenne!.toStringAsFixed(1)} / 5 (${s.nbAvis} avis)'
-                : 'Pas encore d\'avis'),
+            Text(
+              s.nbAvis > 0 && s.noteMoyenne != null
+                  ? '${s.noteMoyenne!.toStringAsFixed(1)} / 5 (${s.nbAvis} avis)'
+                  : 'Pas encore d\'avis',
+            ),
           ],
         ),
         const SizedBox(height: 24),
-        Text('Disponibilités',
-            style: Theme.of(context)
-                .textTheme
-                .titleMedium
-                ?.copyWith(fontWeight: FontWeight.bold)),
+        Text(
+          'Disponibilités',
+          style: Theme.of(context).textTheme.titleMedium
+              ?.copyWith(fontWeight: FontWeight.bold),
+        ),
         const SizedBox(height: 8),
         for (final d in s.disponibilites)
           Card(
             child: ListTile(
-              leading: Icon(infoStatut(d.statut).icone,
-                  color: infoStatut(d.statut).couleur),
+              leading: Icon(
+                infoStatut(d.statut).icone,
+                color: infoStatut(d.statut).couleur,
+              ),
               title: Text(d.produit.nom),
               subtitle: Text(
-                [infoStatut(d.statut).label, _date(d.misAJour)]
-                    .where((t) => t.isNotEmpty)
-                    .join('\n'),
+                [
+                  infoStatut(d.statut).label,
+                  _date(d.misAJour),
+                ].where((t) => t.isNotEmpty).join('\n'),
               ),
               isThreeLine: d.misAJour != null,
               trailing: Text(
@@ -129,6 +150,12 @@ class _StationDetailPageState extends State<StationDetailPage> {
               ),
             ),
           ),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          icon: const Icon(Icons.flag_outlined),
+          label: const Text('Signaler un problème'),
+          onPressed: () => _signaler(s),
+        ),
       ],
     );
   }
@@ -143,7 +170,9 @@ class _StationDetailPageState extends State<StationDetailPage> {
         actions: [
           if (s != null)
             IconButton(
-              tooltip: s.estFavori ? 'Retirer des favoris' : 'Ajouter aux favoris',
+              tooltip: s.estFavori
+                  ? 'Retirer des favoris'
+                  : 'Ajouter aux favoris',
               icon: Icon(
                 s.estFavori ? Icons.favorite : Icons.favorite_border,
                 color: s.estFavori ? Colors.red : null,
@@ -155,17 +184,19 @@ class _StationDetailPageState extends State<StationDetailPage> {
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _erreur != null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(_erreur!),
-                      TextButton(
-                          onPressed: _charger, child: const Text('Réessayer')),
-                    ],
+          ? Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(_erreur!),
+                  TextButton(
+                    onPressed: _charger,
+                    child: const Text('Réessayer'),
                   ),
-                )
-              : RefreshIndicator(onRefresh: _charger, child: _corps(s!)),
+                ],
+              ),
+            )
+          : RefreshIndicator(onRefresh: _charger, child: _corps(s!)),
     );
   }
 }
