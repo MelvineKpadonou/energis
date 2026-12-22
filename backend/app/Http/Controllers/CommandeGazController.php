@@ -60,6 +60,12 @@ class CommandeGazController extends Controller
             ]);
         }
 
+        if ($commande->paiements()->where('statut', 'reussi')->exists()) {
+    throw ValidationException::withMessages([
+        'statut' => 'Cette commande est déjà payée, contacte la station pour l\'annuler.',
+    ]);
+}
+
         $commande->update(['statut' => 'annulee']);
 
         return response()->json($commande->load(['station:id,nom', 'paiements']));

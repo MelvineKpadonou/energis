@@ -1,5 +1,7 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
+
 import '../config/api_config.dart';
 import '../models/commande.dart';
 import 'auth_service.dart';
@@ -15,8 +17,11 @@ class CommandeService {
       AuthService.instance.logout();
       throw Exception('Session expirée');
     }
-    if (r.statusCode != 200) throw Exception('Erreur serveur (${r.statusCode})');
-    return (jsonDecode(r.body) as List).map((e) => Commande.fromJson(e)).toList();
+    if (r.statusCode != 200)
+      throw Exception('Erreur serveur (${r.statusCode})');
+    return (jsonDecode(r.body) as List)
+        .map((e) => Commande.fromJson(e))
+        .toList();
   }
 
   /// Retourne null si tout va bien, sinon un message d'erreur.
@@ -46,10 +51,35 @@ class CommandeService {
   static Future<String?> annuler(int id) async {
     try {
       final r = await http
-          .post(Uri.parse('${ApiConfig.baseUrl}/commandes/$id/annuler'),
-              headers: _h)
+          .post(
+            Uri.parse('${ApiConfig.baseUrl}/commandes/$id/annuler'),
+            headers: _h,
+          )
           .timeout(const Duration(seconds: 15));
       return r.statusCode == 200 ? null : _erreur(r);
+    } catch (_) {
+      return 'Impossible de joindre le serveur';
+    }
+  }
+
+  static Future<String?> payer({
+    required int commandeId,
+    required String methode,
+    String? telephone,
+  }) async {
+    try {
+      final r = await http
+          .post(
+            Uri.parse('${ApiConfig.baseUrl}/commandes/$commandeId/paiement'),
+            headers: _h,
+            body: jsonEncode({
+              'methode': methode,
+              if (telephone != null && telephone.isNotEmpty)
+                'telephone': telephone,
+            }),
+          )
+          .timeout(const Duration(seconds: 20));
+      return r.statusCode == 201 ? null : _erreur(r);
     } catch (_) {
       return 'Impossible de joindre le serveur';
     }

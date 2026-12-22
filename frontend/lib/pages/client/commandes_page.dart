@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import '../../models/commande.dart';
 import '../../services/commande_service.dart';
+import 'paiement_sheet.dart';
 
 ({Color couleur, String label}) _infoStatut(String statut) {
   switch (statut) {
@@ -62,11 +64,13 @@ class _CommandesPageState extends State<CommandesPage> {
         title: const Text('Annuler cette commande ?'),
         actions: [
           TextButton(
-              onPressed: () => Navigator.pop(ctx, false),
-              child: const Text('Non')),
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Non'),
+          ),
           TextButton(
-              onPressed: () => Navigator.pop(ctx, true),
-              child: const Text('Oui, annuler')),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Oui, annuler'),
+          ),
         ],
       ),
     );
@@ -78,6 +82,26 @@ class _CommandesPageState extends State<CommandesPage> {
       ScaffoldMessenger.of(context)
           .showSnackBar(SnackBar(content: Text(erreur)));
     }
+    _charger();
+  }
+
+  Future<void> _payer(Commande c) async {
+    final methode = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => PaiementSheet(commande: c),
+    );
+    if (methode == null || !mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          methode == 'especes'
+              ? 'Paiement en espèces enregistré : tu régleras à la livraison'
+              : 'Paiement effectué, merci !',
+        ),
+      ),
+    );
     _charger();
   }
 
@@ -126,33 +150,52 @@ class _CommandesPageState extends State<CommandesPage> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text(c.stationNom,
-                            style: Theme.of(context)
-                                .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.bold)),
+                        child: Text(
+                          c.stationNom,
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(fontWeight: FontWeight.bold),
+                        ),
                       ),
                       Chip(
-                        label: Text(info.label,
-                            style: TextStyle(color: info.couleur)),
+                        label: Text(
+                          info.label,
+                          style: TextStyle(color: info.couleur),
+                        ),
                         backgroundColor: info.couleur.withValues(alpha: 0.12),
                         side: BorderSide.none,
                       ),
                     ],
                   ),
                   Text('${c.quantite} × bouteille ${c.typeBouteille}'),
-                  Text('Total : ${c.montantTotal.toStringAsFixed(0)} F'
-                      '${c.paye ? ' · Payée' : ''}'),
-                  Text(_date(c.date),
-                      style: Theme.of(context).textTheme.bodySmall),
-                  if (c.statut == 'en_attente')
-                    Align(
-                      alignment: Alignment.centerRight,
-                      child: TextButton(
-                        onPressed: () => _annuler(c),
-                        child: const Text('Annuler'),
-                      ),
-                    ),
+                  Text(
+                    'Total : ${c.montantTotal.toStringAsFixed(0)} F'
+                    '${c.paye
+                        ? ' · Payée'
+                        : c.paiementEnAttente
+                        ? ' · À régler à la livraison'
+                        : ''}',
+                  ),
+                  Text(
+                    _date(c.date),
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      if (c.statut == 'en_attente' && !c.paye)
+                        TextButton(
+                          onPressed: () => _annuler(c),
+                          child: const Text('Annuler'),
+                        ),
+                      if (c.statut != 'annulee' &&
+                          !c.paye &&
+                          !c.paiementEnAttente)
+                        FilledButton(
+                          onPressed: () => _payer(c),
+                          child: const Text('Payer'),
+                        ),
+                    ],
+                  ),
                 ],
               ),
             ),
