@@ -35,3 +35,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/commandes/{commande}/annuler', [CommandeGazController::class, 'annuler']);
     Route::post('/commandes/{commande}/paiement', [PaiementController::class, 'store'])->middleware('throttle:10,1');
 });
+
+// Interface gérant
+require __DIR__.'/gerant.php';
