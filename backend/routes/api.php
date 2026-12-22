@@ -3,6 +3,8 @@
 use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\StationController;
+use App\Models\Produit;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -10,4 +12,9 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/me', fn (Request $request) => $request->user());
+
+    // Interface client
+    Route::get('/stations', [StationController::class, 'index']);
+    Route::get('/stations/{station}', [StationController::class, 'show']);
+    Route::get('/produits', fn () => Produit::orderBy('nom')->get());
 });
