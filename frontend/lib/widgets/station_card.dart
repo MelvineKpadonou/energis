@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../models/station.dart';
 
 ({Color couleur, String label, IconData icone}) infoStatut(String statut) {
@@ -7,13 +8,13 @@ import '../models/station.dart';
       return (
         couleur: Colors.green,
         label: 'Disponible',
-        icone: Icons.check_circle
+        icone: Icons.check_circle,
       );
     case 'stock_faible':
       return (
         couleur: Colors.orange,
         label: 'Stock faible',
-        icone: Icons.warning_amber_rounded
+        icone: Icons.warning_amber_rounded,
       );
     default:
       return (couleur: Colors.red, label: 'Rupture', icone: Icons.cancel);
@@ -40,8 +41,10 @@ class StationCard extends StatelessWidget {
         children: [
           Icon(info.icone, size: 16, color: info.couleur),
           const SizedBox(width: 6),
-          Text('${d.produit.nom}$prix',
-              style: TextStyle(fontSize: 12, color: info.couleur)),
+          Text(
+            '${d.produit.nom}$prix',
+            style: TextStyle(fontSize: 12, color: info.couleur),
+          ),
         ],
       ),
     );
@@ -64,9 +67,7 @@ class StationCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       station.nom,
-                      style: Theme.of(context)
-                          .textTheme
-                          .titleMedium
+                      style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                   ),
@@ -75,6 +76,11 @@ class StationCard extends StatelessWidget {
                     const SizedBox(width: 2),
                     Text(station.noteMoyenne!.toStringAsFixed(1)),
                   ],
+                  if (station.estFavori)
+                    const Padding(
+                      padding: EdgeInsets.only(left: 8),
+                      child: Icon(Icons.favorite, size: 18, color: Colors.red),
+                    ),
                 ],
               ),
               const SizedBox(height: 6),

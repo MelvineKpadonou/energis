@@ -15,12 +15,14 @@ class Disponibilite {
   final Produit produit;
   final String statut; // disponible, stock_faible, rupture
   final double? prix;
+  final DateTime? misAJour;
 
   Disponibilite({
     required this.id,
     required this.produit,
     required this.statut,
     this.prix,
+    this.misAJour,
   });
 
   factory Disponibilite.fromJson(Map<String, dynamic> j) => Disponibilite(
@@ -28,6 +30,7 @@ class Disponibilite {
         produit: Produit.fromJson(j['produit']),
         statut: j['statut'],
         prix: _toDouble(j['prix']),
+        misAJour: DateTime.tryParse(j['updated_at'] ?? '')?.toLocal(),
       );
 }
 
@@ -41,6 +44,7 @@ class Station {
   final List<Disponibilite> disponibilites;
   final double? noteMoyenne;
   final int nbAvis;
+  bool estFavori;
 
   Station({
     required this.id,
@@ -52,6 +56,7 @@ class Station {
     required this.disponibilites,
     this.noteMoyenne,
     this.nbAvis = 0,
+    this.estFavori = false,
   });
 
   factory Station.fromJson(Map<String, dynamic> j) => Station(
@@ -66,5 +71,6 @@ class Station {
             .toList(),
         noteMoyenne: _toDouble(j['avis_avg_note']),
         nbAvis: j['avis_count'] ?? 0,
+        estFavori: j['est_favori'] == true || j['est_favori'] == 1,
       );
 }

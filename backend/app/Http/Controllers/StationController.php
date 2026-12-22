@@ -10,11 +10,15 @@ class StationController extends Controller
     // GET /api/stations?q=akpakpa&produit=1&statut=disponible
     public function index(Request $request)
     {
+        $userId = $request->user()->id;
+
         $query = Station::with('disponibilites.produit')
             ->withAvg('avis', 'note')
-            ->withCount('avis');
+            ->withCount('avis')
+            ->withExists([
+                'favorisPar as est_favori' => fn ($f) => $f->where('users.id', $userId),
+            ]);
 
-        // Recherche par nom ou adresse
         if ($q = $request->query('q')) {
             $query->where(function ($s) use ($q) {
                 $s->where('nom', 'like', "%{$q}%")
@@ -22,7 +26,6 @@ class StationController extends Controller
             });
         }
 
-        // Filtre par produit, avec un statut facultatif
         if ($produit = $request->query('produit')) {
             $statut = $request->query('statut');
 
@@ -38,11 +41,16 @@ class StationController extends Controller
     }
 
     // GET /api/stations/{id}
-    public function show(Station $station)
+    public function show(Request $request, Station $station)
     {
+        $userId = $request->user()->id;
+
         $station->load('disponibilites.produit')
             ->loadAvg('avis', 'note')
-            ->loadCount('avis');
+            ->loadCount('avis')
+            ->loadExists([
+                'favorisPar as est_favori' => fn ($f) => $f->where('users.id', $userId),
+            ]);
 
         return response()->json($station);
     }

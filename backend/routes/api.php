@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\StationController;
+use App\Http\Controllers\FavoriController;
 use App\Models\Produit;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -17,4 +18,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stations', [StationController::class, 'index']);
     Route::get('/stations/{station}', [StationController::class, 'show']);
     Route::get('/produits', fn () => Produit::orderBy('nom')->get());
+    Route::get('/favoris', [FavoriController::class, 'index']);
+    Route::post('/favoris/{station}', [FavoriController::class, 'store']);
+    Route::delete('/favoris/{station}', [FavoriController::class, 'destroy']);
 });

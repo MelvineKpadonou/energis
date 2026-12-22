@@ -22,4 +22,9 @@ class Station extends Model
     {
         return $this->hasMany(Avis::class);
     }
+
+    public function favorisPar()
+    {
+        return $this->belongsToMany(User::class, 'favoris')->withTimestamps();
+    }
 }

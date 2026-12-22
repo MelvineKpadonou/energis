@@ -1,9 +1,13 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import '../../models/station.dart';
 import '../../services/auth_service.dart';
 import '../../services/station_service.dart';
 import '../../widgets/station_card.dart';
+import 'favoris_page.dart';
+import 'station_detail_page.dart';
 
 class ClientHome extends StatefulWidget {
   const ClientHome({super.key});
@@ -101,7 +105,18 @@ class _ClientHomeState extends State<ClientHome> {
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
       itemCount: _stations.length,
-      itemBuilder: (_, i) => StationCard(station: _stations[i]),
+      itemBuilder: (_, i) => StationCard(
+        station: _stations[i],
+        onTap: () async {
+          await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => StationDetailPage(stationId: _stations[i].id),
+            ),
+          );
+          _charger();
+        },
+      ),
     );
   }
 
@@ -113,6 +128,17 @@ class _ClientHomeState extends State<ClientHome> {
       appBar: AppBar(
         title: Text('Bonjour $prenom'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.favorite_border),
+            tooltip: 'Mes favoris',
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const FavorisPage()),
+              );
+              _charger();
+            },
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Se déconnecter',
@@ -171,10 +197,7 @@ class _ClientHomeState extends State<ClientHome> {
               },
             ),
           Expanded(
-            child: RefreshIndicator(
-              onRefresh: _charger,
-              child: _contenu(),
-            ),
+            child: RefreshIndicator(onRefresh: _charger, child: _contenu()),
           ),
         ],
       ),
