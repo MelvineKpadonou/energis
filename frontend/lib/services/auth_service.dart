@@ -1,0 +1,102 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+
+import '../config/api_config.dart';
+import '../models/app_user.dart';
+
+class AuthService {
+  AuthService._();
+  static final AuthService instance = AuthService._();
+
+  final _storage = const FlutterSecureStorage();
+  final ValueNotifier<AppUser?> user = ValueNotifier(null);
+  String? _token;
+
+  Map<String, String> get headers => {
+    'Accept': 'application/json',
+    'Content-Type': 'application/json',
+    if (_token != null) 'Authorization': 'Bearer $_token',
+  };
+
+ 
+  Future<void> restoreSession() async {
+    _token = await _storage.read(key: 'token');
+    if (_token == null) return;
+    try {
+      final r = await http
+          .get(Uri.parse('${ApiConfig.baseUrl}/me'), headers: headers)
+          .timeout(const Duration(seconds: 10));
+      if (r.statusCode == 200) {
+        user.value = AppUser.fromJson(jsonDecode(r.body));
+      } else if (r.statusCode == 401) {
+        await _clear();
+      }
+    } catch (_) {
+      
+    }
+  }
+
+ 
+  Future<String?> login(String email, String password) =>
+      _auth('login', {'email': email, 'password': password});
+
+  Future<String?> register({
+    required String nom,
+    required String prenom,
+    required String email,
+    required String password,
+    required String role,
+  }) => _auth('register', {
+    'nom': nom,
+    'prenom': prenom,
+    'email': email,
+    'password': password,
+    'role': role,
+  });
+
+  Future<String?> _auth(String path, Map<String, String> body) async {
+    try {
+      final r = await http
+          .post(
+            Uri.parse('${ApiConfig.baseUrl}/$path'),
+            headers: headers,
+            body: jsonEncode(body),
+          )
+          .timeout(const Duration(seconds: 15));
+      final data = jsonDecode(r.body);
+
+      if (r.statusCode == 200 || r.statusCode == 201) {
+        _token = data['token'];
+        await _storage.write(key: 'token', value: _token);
+        user.value = AppUser.fromJson(data['user']);
+        return null;
+      }
+      if (r.statusCode == 422) {
+        final errors = data['errors'] as Map<String, dynamic>;
+        return errors.values.first[0].toString();
+      }
+      return data['message']?.toString() ?? 'Une erreur est survenue';
+    } catch (_) {
+      return 'Impossible de joindre le serveur';
+    }
+  }
+
+  Future<void> logout() async {
+    try {
+      await http.post(
+        Uri.parse('${ApiConfig.baseUrl}/logout'),
+        headers: headers,
+      );
+    } catch (_) {}
+    await _clear();
+  }
+
+  Future<void> _clear() async {
+    _token = null;
+    await _storage.delete(key: 'token');
+    user.value = null;
+  }
+}
