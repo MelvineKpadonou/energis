@@ -7,6 +7,7 @@ use App\Http\Controllers\StationController;
 use App\Http\Controllers\FavoriController;
 use App\Http\Controllers\SignalementController;
 use App\Http\Controllers\AvisController;
+use App\Http\Controllers\CommandeGazController;
 use App\Models\Produit;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -28,4 +29,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/stations/{station}/avis', [AvisController::class, 'index']);
     Route::post('/stations/{station}/avis', [AvisController::class, 'store']);
     Route::delete('/stations/{station}/avis', [AvisController::class, 'destroy']);
+    Route::get('/commandes', [CommandeGazController::class, 'index']);
+    Route::post('/commandes', [CommandeGazController::class, 'store']);
+    Route::post('/commandes/{commande}/annuler', [CommandeGazController::class, 'annuler']);
 });

@@ -8,6 +8,7 @@ import '../../services/station_service.dart';
 import '../../widgets/station_card.dart';
 import 'favoris_page.dart';
 import 'station_detail_page.dart';
+import 'commandes_page.dart';
 
 class ClientHome extends StatefulWidget {
   const ClientHome({super.key});
@@ -128,6 +129,14 @@ class _ClientHomeState extends State<ClientHome> {
       appBar: AppBar(
         title: Text('Bonjour $prenom'),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.shopping_bag_outlined),
+            tooltip: 'Mes commandes',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const CommandesPage()),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.favorite_border),
             tooltip: 'Mes favoris',

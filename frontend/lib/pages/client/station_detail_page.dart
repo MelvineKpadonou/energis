@@ -5,6 +5,7 @@ import '../../services/station_service.dart';
 import '../../widgets/station_card.dart';
 import 'signalement_sheet.dart';
 import 'avis_section.dart';
+import 'commande_sheet.dart';
 
 class StationDetailPage extends StatefulWidget {
   final int stationId;
@@ -88,6 +89,21 @@ class _StationDetailPageState extends State<StationDetailPage> {
     }
   }
 
+  Future<void> _commander(Station s, Disponibilite gaz) async {
+    final envoye = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => CommandeSheet(station: s, gaz: gaz),
+    );
+    if (envoye == true && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Commande envoyée, retrouve-la dans « Mes commandes »'),
+        ),
+      );
+    }
+  }
+
   String _date(DateTime? d) {
     if (d == null) return '';
     String deux(int n) => n.toString().padLeft(2, '0');
@@ -95,6 +111,14 @@ class _StationDetailPageState extends State<StationDetailPage> {
   }
 
   Widget _corps(Station s) {
+    final gaz = s.disponibilites
+        .where(
+          (d) =>
+              d.produit.nom == 'Gaz domestique' &&
+              d.statut != 'rupture' &&
+              d.prix != null,
+        )
+        .firstOrNull;
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -160,6 +184,14 @@ class _StationDetailPageState extends State<StationDetailPage> {
           stationId: s.id,
           onChange: () => _charger(silencieux: true),
         ),
+        if (gaz != null) ...[
+          const SizedBox(height: 16),
+          FilledButton.icon(
+            icon: const Icon(Icons.local_fire_department_outlined),
+            label: const Text('Commander du gaz'),
+            onPressed: () => _commander(s, gaz),
+          ),
+        ],
         const SizedBox(height: 16),
         OutlinedButton.icon(
           icon: const Icon(Icons.flag_outlined),
