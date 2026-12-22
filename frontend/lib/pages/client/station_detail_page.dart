@@ -4,6 +4,7 @@ import '../../models/station.dart';
 import '../../services/station_service.dart';
 import '../../widgets/station_card.dart';
 import 'signalement_sheet.dart';
+import 'avis_section.dart';
 
 class StationDetailPage extends StatefulWidget {
   final int stationId;
@@ -25,11 +26,13 @@ class _StationDetailPageState extends State<StationDetailPage> {
     _charger();
   }
 
-  Future<void> _charger() async {
-    setState(() {
-      _loading = true;
-      _erreur = null;
-    });
+  Future<void> _charger({bool silencieux = false}) async {
+    if (!silencieux) {
+      setState(() {
+        _loading = true;
+        _erreur = null;
+      });
+    }
     try {
       final s = await StationService.station(widget.stationId);
       if (!mounted) return;
@@ -38,11 +41,13 @@ class _StationDetailPageState extends State<StationDetailPage> {
         _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
-      setState(() {
-        _erreur = 'Impossible de charger la station';
-        _loading = false;
-      });
+      if (!silencieux) {
+        if (!mounted) return;
+        setState(() {
+          _erreur = 'Impossible de charger la station';
+          _loading = false;
+        });
+      }
     }
   }
 
@@ -150,6 +155,11 @@ class _StationDetailPageState extends State<StationDetailPage> {
               ),
             ),
           ),
+        const SizedBox(height: 24),
+        AvisSection(
+          stationId: s.id,
+          onChange: () => _charger(silencieux: true),
+        ),
         const SizedBox(height: 16),
         OutlinedButton.icon(
           icon: const Icon(Icons.flag_outlined),
