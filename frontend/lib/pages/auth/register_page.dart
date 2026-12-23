@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
+import '../../theme/app_theme.dart';
+import '../../widgets/auth_header.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -19,11 +21,9 @@ class _RegisterPageState extends State<RegisterPage> {
 
   @override
   void dispose() {
-    _nom.dispose();
-    _prenom.dispose();
-    _email.dispose();
-    _password.dispose();
-    _confirm.dispose();
+    for (final c in [_nom, _prenom, _email, _password, _confirm]) {
+      c.dispose();
+    }
     super.dispose();
   }
 
@@ -48,16 +48,17 @@ class _RegisterPageState extends State<RegisterPage> {
     }
   }
 
-  Widget _champ(TextEditingController c, String label,
-      {TextInputType? type, bool secret = false, String? Function(String?)? validator}) {
+  Widget _champ(TextEditingController c, String label, IconData icone,
+      {TextInputType? type,
+      bool secret = false,
+      String? Function(String?)? validator}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: TextFormField(
         controller: c,
         keyboardType: type,
         obscureText: secret,
-        decoration:
-            InputDecoration(labelText: label, border: const OutlineInputBorder()),
+        decoration: AppTheme.champ(label, icone: icone),
         validator: validator,
       ),
     );
@@ -69,67 +70,86 @@ class _RegisterPageState extends State<RegisterPage> {
         (v == null || v.trim().isEmpty) ? 'Champ obligatoire' : null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Inscription')),
       body: SingleChildScrollView(
-        padding: const EdgeInsets.all(24),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              SegmentedButton<String>(
-                segments: const [
-                  ButtonSegment(
-                      value: 'client',
-                      label: Text('Client'),
-                      icon: Icon(Icons.person)),
-                  ButtonSegment(
-                      value: 'gerant',
-                      label: Text('Gérant'),
-                      icon: Icon(Icons.store)),
-                ],
-                selected: {_role},
-                onSelectionChanged: (s) => setState(() => _role = s.first),
-              ),
-              if (_role == 'gerant')
-                const Padding(
-                  padding: EdgeInsets.only(top: 12),
-                  child: Text(
-                    'Un compte gérant doit être validé par un administrateur avant utilisation.',
-                    textAlign: TextAlign.center,
-                  ),
+        child: Column(
+          children: [
+            const AuthHeader(
+              titre: 'Créer un compte',
+              sousTitre: 'Rejoins Energis en quelques secondes',
+              retour: true,
+            ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  children: [
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<String>(
+                        segments: const [
+                          ButtonSegment(
+                              value: 'client',
+                              label: Text('Client'),
+                              icon: Icon(Icons.person)),
+                          ButtonSegment(
+                              value: 'gerant',
+                              label: Text('Gérant'),
+                              icon: Icon(Icons.store)),
+                        ],
+                        selected: {_role},
+                        onSelectionChanged: (s) =>
+                            setState(() => _role = s.first),
+                      ),
+                    ),
+                    if (_role == 'gerant')
+                      const Padding(
+                        padding: EdgeInsets.only(top: 12),
+                        child: Text(
+                          'Un compte gérant doit être validé par un administrateur avant utilisation.',
+                          textAlign: TextAlign.center,
+                        ),
+                      ),
+                    const SizedBox(height: 24),
+                    _champ(_nom, 'Nom', Icons.person_outline,
+                        validator: requis),
+                    _champ(_prenom, 'Prénom', Icons.badge_outlined,
+                        validator: requis),
+                    _champ(_email, 'Email', Icons.mail_outline,
+                        type: TextInputType.emailAddress,
+                        validator: (v) => (v == null || !v.contains('@'))
+                            ? 'Email invalide'
+                            : null),
+                    _champ(_password, 'Mot de passe', Icons.lock_outline,
+                        secret: true,
+                        validator: (v) => (v == null || v.length < 6)
+                            ? '6 caractères minimum'
+                            : null),
+                    _champ(_confirm, 'Confirmer le mot de passe',
+                        Icons.lock_outline,
+                        secret: true,
+                        validator: (v) => v != _password.text
+                            ? 'Les mots de passe ne correspondent pas'
+                            : null),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: _loading ? null : _submit,
+                        child: _loading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                    strokeWidth: 2, color: Colors.white))
+                            : const Text("S'inscrire"),
+                      ),
+                    ),
+                  ],
                 ),
-              const SizedBox(height: 24),
-              _champ(_nom, 'Nom', validator: requis),
-              _champ(_prenom, 'Prénom', validator: requis),
-              _champ(_email, 'Email',
-                  type: TextInputType.emailAddress,
-                  validator: (v) =>
-                      (v == null || !v.contains('@')) ? 'Email invalide' : null),
-              _champ(_password, 'Mot de passe',
-                  secret: true,
-                  validator: (v) => (v == null || v.length < 6)
-                      ? '6 caractères minimum'
-                      : null),
-              _champ(_confirm, 'Confirmer le mot de passe',
-                  secret: true,
-                  validator: (v) => v != _password.text
-                      ? 'Les mots de passe ne correspondent pas'
-                      : null),
-              const SizedBox(height: 8),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  onPressed: _loading ? null : _submit,
-                  child: _loading
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2))
-                      : const Text("S'inscrire"),
-                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
