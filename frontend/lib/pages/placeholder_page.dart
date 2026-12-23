@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../services/auth_service.dart';
 
 class PlaceholderPage extends StatelessWidget {
   final String titre;
@@ -7,18 +6,18 @@ class PlaceholderPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final user = AuthService.instance.user.value;
     return Scaffold(
       appBar: AppBar(
         title: Text(titre),
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
-            onPressed: AuthService.instance.logout,
+            tooltip: 'Se d\'enregistrer',
+            onPressed: null,
           ),
         ],
       ),
-      body: Center(child: Text('Bonjour ${user?.nomComplet ?? ''}')),
+      body: Center(child: Text('Bonjour')),
     );
   }
 }
@@ -32,6 +31,5 @@ class AdminHome extends PlaceholderPage {
 }
 
 class AttentePage extends PlaceholderPage {
-  const AttentePage({super.key})
-      : super(titre: 'Compte en attente de validation');
+  const AttentePage({super.key}) : super(titre: 'Compte en attente de validation');
 }

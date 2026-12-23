@@ -1,16 +1,16 @@
 <?php
 
 use App\Http\Controllers\AuthController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\StationController;
-use App\Http\Controllers\FavoriController;
-use App\Http\Controllers\SignalementController;
 use App\Http\Controllers\AvisController;
 use App\Http\Controllers\CommandeGazController;
+use App\Http\Controllers\FavoriController;
 use App\Http\Controllers\PaiementController;
 use App\Http\Controllers\ProfilController;
+use App\Http\Controllers\SignalementController;
+use App\Http\Controllers\StationController;
 use App\Models\Produit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -40,5 +40,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profil/mot-de-passe', [ProfilController::class, 'motDePasse']);
 });
 
-// Interface gérant
-require __DIR__.'/gerant.php';
+// Interface administrateur
+require __DIR__.'/admin.php';

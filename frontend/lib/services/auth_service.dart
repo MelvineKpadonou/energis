@@ -30,14 +30,22 @@ class AuthService {
           .timeout(const Duration(seconds: 10));
       if (r.statusCode == 200) {
         user.value = AppUser.fromJson(jsonDecode(r.body));
+        debugPrint('Session restaurée: ${user.value?.nomComplet}');
       } else if (r.statusCode == 401) {
         await _clear();
+        debugPrint('Session expirée lors du restore');
+      } else {
+        debugPrint('Statut inconnu lors du restore: ${r.statusCode}');
       }
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Erreur restoreSession: $e');
+      // On conserve l'ancien user ou on le clear selon les besoins
+      // Ici on préfère clear pour forcer une nouvelle tentative de login
+      await _clear();
+    }
   }
 
-  Future<String?> login(String email, String password) =>
-      _auth('login', {'email': email, 'password': password});
+  Future<String?> login(String email, String password) => _auth('login', {'email': email, 'password': password});
 
   Future<String?> register({
     required String nom,
@@ -75,7 +83,7 @@ class AuthService {
         return errors.values.first[0].toString();
       }
       return data['message']?.toString() ?? 'Une erreur est survenue';
-    } catch (_) {
+    } catch (e) {
       return 'Impossible de joindre le serveur';
     }
   }
@@ -86,8 +94,12 @@ class AuthService {
         Uri.parse('${ApiConfig.baseUrl}/logout'),
         headers: headers,
       );
-    } catch (_) {}
+      debugPrint('Logout Laravel réussi');
+    } catch (e) {
+      debugPrint('Erreur logout Laravel: $e');
+    }
     await _clear();
+    debugPrint('Session claire, user.value = ${user.value}');
   }
 
   Future<String?> updateProfil({
@@ -108,7 +120,7 @@ class AuthService {
         return null;
       }
       return _erreur(r);
-    } catch (_) {
+    } catch (e) {
       return 'Impossible de joindre le serveur';
     }
   }
@@ -131,7 +143,7 @@ class AuthService {
           )
           .timeout(const Duration(seconds: 15));
       return r.statusCode == 200 ? null : _erreur(r);
-    } catch (_) {
+    } catch (e) {
       return 'Impossible de joindre le serveur';
     }
   }
