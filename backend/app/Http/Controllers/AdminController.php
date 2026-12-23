@@ -14,33 +14,25 @@ class AdminController extends Controller
 {
     // GET /api/admin/statistiques-zone
     public function statistiquesZone(Request $request)
-    {
-        $userId = $request->user()->id;
+{
+    $stations = Station::with(['disponibilites.produit', 'avis', 'favorisPar'])
+        ->when($request->query('zone'), fn ($q, $zone) => $q->where('zone', $zone))
+        ->get();
 
-        $stations = Station::with(['disponibilites.produit', 'avis', 'favorisPar'])
-            ->when($request->query('zone'), function ($q, $zone) {
-                $q->where('zone', $zone);
-            })
-            ->get();
+    $stats = [
+        'total_stations' => $stations->count(),
+        'stations_par_zone' => $stations->groupBy('zone')->map->count()->toArray(),
+        'total_avis' => Avis::count(),
+        'notes_moyennes' => Station::withAvg('avis', 'note')->get()->pluck('note_avg')->toArray(),
+        'total_signalements' => Signalement::count(),
+        'signalements_par_type' => Signalement::selectRaw('type, count(*) as total')->groupBy('type')->get()->toArray(),
+        'total_favoris' => Favori::count(),
+        'total_commandes' => CommandeGaz::count(),
+        'commandes_par_statut' => CommandeGaz::selectRaw('statut, count(*) as total')->groupBy('statut')->get()->toArray(),
+    ];
 
-        $stats = [
-            'total_stations' => $stations->count(),
-            'stations_par_zone' => $stations->groupBy('zone')->map->count()->toArray(),
-            'total_avis' => Avis::count(),
-            'notes_moyennes' => Station::withAvg('avis', 'note')->get->pluck('note_avg')->toArray(),
-            'total_signalements' => Signalement::count(),
-            'signalements_par_type' => Signalement::selectRaw('type, count(*) as total')
-                ->groupBy('type')
-                ->get->toArray(),
-            'total_favoris' => Favori::count(),
-            'total_commandes' => CommandeGaz::count(),
-            'commandes_par_statut' => CommandeGaz::selectRaw('statut, count(*) as total')
-                ->groupBy('statut')
-                ->get->toArray(),
-        ];
-
-        return response()->json($stats);
-    }
+    return response()->json($stats);
+}
 
     // GET /api/admin/historique-validation
     public function historiqueValidation(Request $request)
@@ -135,6 +127,21 @@ class AdminController extends Controller
         return response()->json($blockageHistory);
     }
 
+    // POST /api/admin/gerants/{id}/valider
+    public function validerGerant(Request $request, int $id)
+    {
+        $user = User::where('role', 'gerant')->findOrFail($id);
+
+        $user->valide = true;
+        $user->save();
+
+        return response()->json([
+            'status' => 'validé',
+            'user_id' => $user->id,
+            'valide' => $user->valide,
+        ]);
+    }
+
     // POST /api/admin/annonce
     public function envoyerAnnonce(Request $request)
     {
@@ -155,4 +162,48 @@ class AdminController extends Controller
             'annonce' => $data,
         ]);
     }
+
+    public function statistiques()
+{
+    return response()->json([
+        'total_utilisateurs' => User::count(),
+        'total_gerants' => User::where('role', 'gerant')->count(),
+        'total_clients' => User::where('role', 'client')->count(),
+        'gerants_en_attente' => User::where('role', 'gerant')->where('valide', false)->count(),
+        'gerants_bloques' => User::where('role', 'gerant')->where('bloque', true)->count(),
+        'total_stations' => Station::count(),
+    ]);
+}
+
+public function gerantsAValider()
+{
+    return response()->json(
+        User::where('role', 'gerant')->where('valide', false)->where('bloque', false)
+            ->orderBy('created_at', 'desc')->get()
+    );
+}
+
+public function gerantsABloquer()
+{
+    return response()->json(
+        User::where('role', 'gerant')->where('bloque', true)
+            ->orderBy('created_at', 'desc')->get()
+    );
+}
+
+public function bloquerGerant(Request $request, int $id)
+{
+    $user = User::where('role', 'gerant')->findOrFail($id);
+    $user->bloque = true;
+    $user->save();
+    return response()->json(['status' => 'bloqué', 'user_id' => $user->id]);
+}
+
+public function debloquerGerant(Request $request, int $id)
+{
+    $user = User::where('role', 'gerant')->findOrFail($id);
+    $user->bloque = false;
+    $user->save();
+    return response()->json(['status' => 'débloqué', 'user_id' => $user->id]);
+}
 }

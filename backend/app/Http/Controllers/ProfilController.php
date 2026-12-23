@@ -41,7 +41,7 @@ class ProfilController extends Controller
 
         $user = $request->user();
 
-        if (!Hash::check($data['mot_de_passe_actuel'], $user->password)) {
+        if (! Hash::check($data['mot_de_passe_actuel'], $user->password)) {
             throw ValidationException::withMessages([
                 'mot_de_passe_actuel' => 'Le mot de passe actuel est incorrect.',
             ]);

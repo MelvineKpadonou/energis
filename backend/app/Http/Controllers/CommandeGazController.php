@@ -33,7 +33,7 @@ class CommandeGazController extends Controller
             ->whereHas('produit', fn ($p) => $p->where('nom', 'Gaz domestique'))
             ->first();
 
-        if (!$gaz || $gaz->statut === 'rupture' || $gaz->prix === null) {
+        if (! $gaz || $gaz->statut === 'rupture' || $gaz->prix === null) {
             throw ValidationException::withMessages([
                 'station_id' => 'Le gaz n\'est pas disponible dans cette station.',
             ]);
@@ -61,10 +61,10 @@ class CommandeGazController extends Controller
         }
 
         if ($commande->paiements()->where('statut', 'reussi')->exists()) {
-    throw ValidationException::withMessages([
-        'statut' => 'Cette commande est déjà payée, contacte la station pour l\'annuler.',
-    ]);
-}
+            throw ValidationException::withMessages([
+                'statut' => 'Cette commande est déjà payée, contacte la station pour l\'annuler.',
+            ]);
+        }
 
         $commande->update(['statut' => 'annulee']);
 

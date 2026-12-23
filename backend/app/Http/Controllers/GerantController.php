@@ -208,4 +208,21 @@ class GerantController extends Controller
 
         return response()->json($disponibilite);
     }
+
+    public function creerStation(Request $request)
+{
+    $data = $request->validate([
+        'nom' => 'required|string|max:150',
+        'adresse' => 'required|string|max:255',
+        'latitude' => 'nullable|numeric',
+        'longitude' => 'nullable|numeric',
+        'horaires' => 'nullable|string|max:100',
+    ]);
+
+    $data['user_id'] = $request->user()->id;
+
+    $station = Station::create($data);
+
+    return response()->json($station, 201);
+}
 }

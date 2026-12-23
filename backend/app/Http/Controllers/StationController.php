@@ -22,7 +22,7 @@ class StationController extends Controller
         if ($q = $request->query('q')) {
             $query->where(function ($s) use ($q) {
                 $s->where('nom', 'like', "%{$q}%")
-                  ->orWhere('adresse', 'like', "%{$q}%");
+                    ->orWhere('adresse', 'like', "%{$q}%");
             });
         }
 

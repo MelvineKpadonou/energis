@@ -11,7 +11,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
-#[Fillable(['nom', 'prenom', 'email', 'password', 'role', 'valide'])]
+#[Fillable(['nom', 'prenom', 'email', 'password', 'role', 'valide', 'bloque'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -29,31 +29,37 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'valide' => 'boolean',
+            'bloque' => 'boolean',
         ];
     }
 
     public function favoris()
-{
-    return $this->belongsToMany(Station::class, 'favoris')->withTimestamps();
-}
+    {
+        return $this->belongsToMany(Station::class, 'favoris')->withTimestamps();
+    }
 
-public function signalements()
-{
-    return $this->hasMany(Signalement::class);
-}
+    public function signalements()
+    {
+        return $this->hasMany(Signalement::class);
+    }
 
-public function avis()
-{
-    return $this->hasMany(Avis::class);
-}
+    public function avis()
+    {
+        return $this->hasMany(Avis::class);
+    }
 
-public function confirmations()
-{
-    return $this->hasMany(Confirmation::class);
-}
+    public function confirmations()
+    {
+        return $this->hasMany(Confirmation::class);
+    }
 
-public function commandesGaz()
+    public function commandesGaz()
+    {
+        return $this->hasMany(CommandeGaz::class);
+    }
+
+    public function getNomCompletAttribute(): string
 {
-    return $this->hasMany(CommandeGaz::class);
+    return trim($this->nom . ' ' . $this->prenom);
 }
 }

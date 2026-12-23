@@ -34,7 +34,7 @@ class PaiementController extends Controller
         $especes = $data['methode'] === 'especes';
 
         // Simulation : un numéro finissant par 00 est refusé
-        $refuse = !$especes && str_ends_with((string) $data['telephone'], '00');
+        $refuse = ! $especes && str_ends_with((string) $data['telephone'], '00');
 
         $paiement = $commande->paiements()->create([
             'user_id' => $request->user()->id,
@@ -51,8 +51,8 @@ class PaiementController extends Controller
         }
 
         if ($commande->statut === 'en_attente') {
-    $commande->update(['statut' => 'acceptee']);
-}
+            $commande->update(['statut' => 'acceptee']);
+        }
 
         return response()->json($paiement, 201);
     }
