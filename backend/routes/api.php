@@ -9,6 +9,7 @@ use App\Http\Controllers\SignalementController;
 use App\Http\Controllers\AvisController;
 use App\Http\Controllers\CommandeGazController;
 use App\Http\Controllers\PaiementController;
+use App\Http\Controllers\ProfilController;
 use App\Models\Produit;
 
 Route::post('/register', [AuthController::class, 'register']);
@@ -34,6 +35,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/commandes', [CommandeGazController::class, 'store']);
     Route::post('/commandes/{commande}/annuler', [CommandeGazController::class, 'annuler']);
     Route::post('/commandes/{commande}/paiement', [PaiementController::class, 'store'])->middleware('throttle:10,1');
+    Route::get('/profil', [ProfilController::class, 'show']);
+    Route::put('/profil', [ProfilController::class, 'update']);
+    Route::put('/profil/mot-de-passe', [ProfilController::class, 'motDePasse']);
 });
 
 // Interface gérant

@@ -21,7 +21,6 @@ class AuthService {
     if (_token != null) 'Authorization': 'Bearer $_token',
   };
 
- 
   Future<void> restoreSession() async {
     _token = await _storage.read(key: 'token');
     if (_token == null) return;
@@ -34,12 +33,9 @@ class AuthService {
       } else if (r.statusCode == 401) {
         await _clear();
       }
-    } catch (_) {
-      
-    }
+    } catch (_) {}
   }
 
- 
   Future<String?> login(String email, String password) =>
       _auth('login', {'email': email, 'password': password});
 
@@ -92,6 +88,64 @@ class AuthService {
       );
     } catch (_) {}
     await _clear();
+  }
+
+  Future<String?> updateProfil({
+    required String nom,
+    required String prenom,
+    required String email,
+  }) async {
+    try {
+      final r = await http
+          .put(
+            Uri.parse('${ApiConfig.baseUrl}/profil'),
+            headers: headers,
+            body: jsonEncode({'nom': nom, 'prenom': prenom, 'email': email}),
+          )
+          .timeout(const Duration(seconds: 15));
+      if (r.statusCode == 200) {
+        user.value = AppUser.fromJson(jsonDecode(r.body));
+        return null;
+      }
+      return _erreur(r);
+    } catch (_) {
+      return 'Impossible de joindre le serveur';
+    }
+  }
+
+  Future<String?> changerMotDePasse({
+    required String actuel,
+    required String nouveau,
+    required String confirmation,
+  }) async {
+    try {
+      final r = await http
+          .put(
+            Uri.parse('${ApiConfig.baseUrl}/profil/mot-de-passe'),
+            headers: headers,
+            body: jsonEncode({
+              'mot_de_passe_actuel': actuel,
+              'nouveau_mot_de_passe': nouveau,
+              'nouveau_mot_de_passe_confirmation': confirmation,
+            }),
+          )
+          .timeout(const Duration(seconds: 15));
+      return r.statusCode == 200 ? null : _erreur(r);
+    } catch (_) {
+      return 'Impossible de joindre le serveur';
+    }
+  }
+
+  String _erreur(http.Response r) {
+    if (r.statusCode == 401) {
+      logout();
+      return 'Session expirée';
+    }
+    if (r.statusCode == 422) {
+      final errors = jsonDecode(r.body)['errors'] as Map<String, dynamic>;
+      return errors.values.first[0].toString();
+    }
+    return 'Erreur serveur (${r.statusCode})';
   }
 
   Future<void> _clear() async {

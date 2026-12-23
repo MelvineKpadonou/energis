@@ -9,6 +9,7 @@ import '../../widgets/station_card.dart';
 import 'favoris_page.dart';
 import 'station_detail_page.dart';
 import 'commandes_page.dart';
+import 'profil_page.dart';
 
 class ClientHome extends StatefulWidget {
   const ClientHome({super.key});
@@ -149,9 +150,15 @@ class _ClientHomeState extends State<ClientHome> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.logout),
-            tooltip: 'Se déconnecter',
-            onPressed: AuthService.instance.logout,
+            icon: const Icon(Icons.person_outline),
+            tooltip: 'Mon profil',
+            onPressed: () async {
+              await Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ProfilPage()),
+              );
+              if (mounted) setState(() {}); // rafraîchit « Bonjour prénom »
+            },
           ),
         ],
       ),

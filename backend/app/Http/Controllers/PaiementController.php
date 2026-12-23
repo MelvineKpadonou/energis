@@ -50,6 +50,10 @@ class PaiementController extends Controller
             ]);
         }
 
+        if ($commande->statut === 'en_attente') {
+    $commande->update(['statut' => 'acceptee']);
+}
+
         return response()->json($paiement, 201);
     }
 }
