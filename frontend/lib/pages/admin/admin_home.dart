@@ -5,7 +5,8 @@ import 'stats_zone_page.dart';
 import 'historique_validation_page.dart';
 import 'historique_suppression_page.dart';
 import 'historique_blocage_page.dart';
-import 'annonce_page.dart';
+
+import '../client/profil_page.dart';
 
 class AdminHome extends StatefulWidget {
   const AdminHome({super.key});
@@ -31,6 +32,14 @@ class _AdminHomeState extends State<AdminHome>
         title: const Text('Espace administrateur'),
         actions: [
           IconButton(
+            icon: const Icon(Icons.person_outline),
+            tooltip: 'Mon profil',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfilPage()),
+            ),
+          ),
+          IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Se déconnecter',
             onPressed: AuthService.instance.logout,
@@ -44,7 +53,7 @@ class _AdminHomeState extends State<AdminHome>
           HistoriqueValidationPage(),
           HistoriqueSuppressionPage(),
           HistoriqueBlocagePage(),
-          AnnoncePage(),
+
         ],
       ),
       bottomNavigationBar: _bottomNavigation(),
@@ -67,11 +76,11 @@ class _AdminHomeState extends State<AdminHome>
       child: TabBar(
         controller: _tabController,
         tabs: const [
-          Tab(icon: Icon(Icons.bar_chart), text: 'Statistiques'),
-          Tab(icon: Icon(Icons.history), text: 'Validation'),
-          Tab(icon: Icon(Icons.delete), text: 'Suppression'),
-          Tab(icon: Icon(Icons.lock), text: 'Blocage'),
-          Tab(icon: Icon(Icons.announcement), text: 'Annonce'),
+          Tab(icon: Icon(Icons.bar_chart), ),
+          Tab(icon: Icon(Icons.history), ),
+          Tab(icon: Icon(Icons.delete), ),
+          Tab(icon: Icon(Icons.lock), ),
+          
         ],
         labelColor: Theme.of(context).colorScheme.primary,
         unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,

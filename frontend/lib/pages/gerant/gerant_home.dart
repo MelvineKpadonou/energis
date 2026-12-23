@@ -7,7 +7,7 @@ import 'historique_page.dart';
 import 'produit_card.dart';
 import 'saisie_dialog.dart';
 import '../client/profil_page.dart';
-
+import 'creer_station_page.dart';
 
 class GerantHome extends StatefulWidget {
   const GerantHome({super.key});
@@ -17,7 +17,7 @@ class GerantHome extends StatefulWidget {
 }
 
 class _GerantHomeState extends State<GerantHome> {
-  List<StationGerant> _stations = []; 
+  List<StationGerant> _stations = [];
   int _index = 0; // la station affichée
   bool _loading = true;
   bool _envoi = false;
@@ -45,6 +45,17 @@ class _GerantHomeState extends State<GerantHome> {
         _erreur = 'Impossible de charger vos stations';
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _ajouterStation() async {
+    final cree = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const CreerStationPage()),
+    );
+    if (cree == true) {
+      await _charger();
+      if (mounted) _message('Station créée');
     }
   }
 
@@ -145,7 +156,20 @@ class _GerantHomeState extends State<GerantHome> {
       );
     }
     if (_stations.isEmpty) {
-      return const Center(child: Text('Aucune station liée à votre compte'));
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Aucune station liée à votre compte'),
+            const SizedBox(height: 16),
+            FilledButton.icon(
+              onPressed: _ajouterStation,
+              icon: const Icon(Icons.add),
+              label: const Text('Créer ma première station'),
+            ),
+          ],
+        ),
+      );
     }
 
     final station = _stations[_index];
@@ -222,13 +246,18 @@ class _GerantHomeState extends State<GerantHome> {
         actions: [
           if (_stations.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.person_outline),
-              tooltip: 'Mon profil',
-              onPressed: () => Navigator.push(
-                context,
-                MaterialPageRoute(builder: (_) => const ProfilPage()),
-              ),
+              icon: const Icon(Icons.add),
+              tooltip: 'Ajouter une station',
+              onPressed: _ajouterStation,
             ),
+          IconButton(
+            icon: const Icon(Icons.person_outline),
+            tooltip: 'Mon profil',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ProfilPage()),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.history),
             tooltip: 'Historique',

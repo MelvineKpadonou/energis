@@ -23,44 +23,84 @@ class GerantService {
         .toList();
   }
 
+  static Future<void> creerStation({
+  required String nom,
+  required String adresse,
+  String? horaires,
+  double? latitude,
+  double? longitude,
+}) async {
+  final body = <String, dynamic>{
+    'nom': nom,
+    'adresse': adresse,
+    if (horaires != null) 'horaires': horaires,
+    if (latitude != null) 'latitude': latitude,
+    if (longitude != null) 'longitude': longitude,
+  };
+
+  final r = await http.post(
+    _url('stations'),
+    headers: _h,
+    body: jsonEncode(body),
+  ).timeout(_delai);
+  _verifier(r, ok: [201]);
+}
+
   static Future<void> modifierHoraires(int stationId, String horaires) async {
     final r = await http
-        .patch(_url('stations/$stationId'),
-            headers: _h, body: jsonEncode({'horaires': horaires}))
+        .patch(
+          _url('stations/$stationId'),
+          headers: _h,
+          body: jsonEncode({'horaires': horaires}),
+        )
         .timeout(_delai);
     _verifier(r);
   }
 
   static Future<void> modifierStatut(int id, String statut) async {
     final r = await http
-        .patch(_url('disponibilites/$id'),
-            headers: _h, body: jsonEncode({'statut': statut}))
+        .patch(
+          _url('disponibilites/$id'),
+          headers: _h,
+          body: jsonEncode({'statut': statut}),
+        )
         .timeout(_delai);
     _verifier(r);
   }
 
   static Future<void> modifierPrix(int id, double prix) async {
     final r = await http
-        .patch(_url('disponibilites/$id'),
-            headers: _h, body: jsonEncode({'prix': prix}))
+        .patch(
+          _url('disponibilites/$id'),
+          headers: _h,
+          body: jsonEncode({'prix': prix}),
+        )
         .timeout(_delai);
     _verifier(r);
   }
 
   static Future<void> modifierStock(
-      int id, double quantite, double seuil) async {
+    int id,
+    double quantite,
+    double seuil,
+  ) async {
     final r = await http
-        .put(_url('disponibilites/$id/stock'),
-            headers: _h,
-            body: jsonEncode({'quantite': quantite, 'seuil_alerte': seuil}))
+        .put(
+          _url('disponibilites/$id/stock'),
+          headers: _h,
+          body: jsonEncode({'quantite': quantite, 'seuil_alerte': seuil}),
+        )
         .timeout(_delai);
     _verifier(r);
   }
 
   static Future<void> approvisionner(int id, double quantite) async {
     final r = await http
-        .post(_url('disponibilites/$id/approvisionnements'),
-            headers: _h, body: jsonEncode({'quantite': quantite}))
+        .post(
+          _url('disponibilites/$id/approvisionnements'),
+          headers: _h,
+          body: jsonEncode({'quantite': quantite}),
+        )
         .timeout(_delai);
     _verifier(r, ok: [200, 201]);
   }

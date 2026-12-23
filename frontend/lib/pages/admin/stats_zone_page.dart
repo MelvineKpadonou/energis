@@ -25,10 +25,7 @@ class _StatistiqueZonePageState extends State<StatistiqueZonePage>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Statistiques par zone'),
-        automaticallyImplyLeading: false,
-      ),
+      
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _erreur != null

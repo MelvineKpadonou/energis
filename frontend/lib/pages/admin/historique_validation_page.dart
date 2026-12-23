@@ -1,112 +1,116 @@
 import 'package:flutter/material.dart';
-
 import '../../services/admin_service.dart';
 
 class HistoriqueValidationPage extends StatefulWidget {
   const HistoriqueValidationPage({super.key});
 
   @override
-  State<HistoriqueValidationPage> createState()
-      => _HistoriqueValidationPageState();
+  State<HistoriqueValidationPage> createState() => _HistoriqueValidationPageState();
 }
 
-class _HistoriqueValidationPageState extends State<HistoriqueValidationPage>
-    with SingleTickerProviderStateMixin {
-  late final Future<List<Map<String, dynamic>>> _historique;
-  bool _loading = true;
-  String? _erreur;
+class _HistoriqueValidationPageState extends State<HistoriqueValidationPage> {
+  late Future<List<Map<String, dynamic>>> _historique;
 
   @override
   void initState() {
     super.initState();
-    _historique = AdminService.historiqueValidation();
-    _loading = false;
+    _charger();
+  }
+
+  void _charger() {
+    setState(() {
+      _historique = AdminService.historiqueValidation();
+    });
+  }
+
+  Future<void> _valider(int userId) async {
+    try {
+      await AdminService.validerGerant(userId);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Gérant validé')),
+      );
+      _charger();
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur: $e')),
+      );
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Historique validation'),
+        title: const Text('Gérants à valider'),
         automaticallyImplyLeading: false,
       ),
-      body: _loading
-          ? const Center(child: CircularProgressIndicator())
-          : _erreur != null
-              ? Center(child: Text(_erreur!))
-              : FutureBuilder<List<Map<String, dynamic>>>(
-                  future: _historique,
-                  builder: (context, snapshot) {
-                    if (snapshot.hasError) {
-                      return const Center(
-                          child: Text("Impossible de charger l'historique"));
-                    }
-                    if (!snapshot.hasData) {
-                      return const Center(child: CircularProgressIndicator());
-                    }
-                    final historique = snapshot.data!;
-                    if (historique.isEmpty) {
-                      return const Center(child: Text('Aucune donnée de validation'));
-                    }
-                    return ListView.builder(
-                      padding: const EdgeInsets.all(16),
-                      itemCount: historique.length,
-                      itemBuilder: (context, index) {
-                        final u = historique[index];
-                        return Card(
-                          margin: const EdgeInsets.only(bottom: 12),
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              child: Text(
-                                (u['user_id'] ?? index).toString()[0],
-                                style:
-                                    TextStyle(color: Colors.white, fontSize: 12),
-                              ),
-                            ),
-                            title: Text(
-                              u['nom_complet'] ?? 'Inconnu',
-                              style: const TextStyle(
-                                  fontWeight: FontWeight.w500),
-                            ),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Email: ${u['email'] ?? ''}',
-                                  style:
-                                      TextStyle(fontSize: 12, color: Colors.grey),
-                                ),
-                                Text(
-                                  'Validé: ${u['est_valide'] ? 'Oui' : 'Non'}',
-                                  style: TextStyle(
-                                      fontSize: 12,
-                                      color:
-                                          u['est_valide']
-                                              ? Colors.green
-                                              : Colors.orange),
-                                ),
-                                if (u['nb_signalements'] != null)
-                                  Text(
-                                    'Signalements: ${u['nb_signalements']}',
-                                    style:
-                                        TextStyle(fontSize: 12, color: Colors.grey),
-                                  ),
-                              ],
-                            ),
-                            trailing: Text(
-                              u['date_validation'] != null
-                                  ? '${u['date_validation'].toString().split(' ')[0]}'
-                                  : 'En attente',
-                              style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey[600]),
-                            ),
-                          ),
-                        );
-                      },
-                    );
-                  },
+      body: FutureBuilder<List<Map<String, dynamic>>>(
+        future: _historique,
+        builder: (context, snapshot) {
+          if (snapshot.hasError) {
+            return Center(child: Text('Erreur: ${snapshot.error}'));
+          }
+          if (!snapshot.hasData) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final liste = snapshot.data!;
+          if (liste.isEmpty) {
+            return const Center(child: Text('Aucun gérant en attente de validation'));
+          }
+          return ListView.builder(
+            padding: const EdgeInsets.all(16),
+            itemCount: liste.length,
+            itemBuilder: (context, index) {
+              final u = liste[index];
+              final estValide = u['est_valide'] == true;
+              return Card(
+                margin: const EdgeInsets.only(bottom: 12),
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: estValide ? Colors.green : Colors.orange,
+                    child: Icon(
+                      estValide ? Icons.check : Icons.hourglass_empty,
+                      color: Colors.white,
+                    ),
+                  ),
+                  title: Text(
+                    u['nom_complet'] ?? 'Inconnu',
+                    style: const TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(u['email'] ?? '', style: const TextStyle(fontSize: 12)),
+                      const SizedBox(height: 4),
+                      Text(
+                        estValide ? 'Validé' : 'En attente',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: estValide ? Colors.green : Colors.orange,
+                        ),
+                      ),
+                      if (u['nb_signalements'] != null)
+                        Text(
+                          'Signalements: ${u['nb_signalements']}',
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                    ],
+                  ),
+                  trailing: estValide
+                      ? const Icon(Icons.verified, color: Colors.green)
+                      : ElevatedButton(
+                          onPressed: () => _valider(u['user_id'] as int),
+                          child: const Text('Valider'),
+                        ),
                 ),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }
