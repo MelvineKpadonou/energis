@@ -6,6 +6,8 @@ import '../../services/gerant_service.dart';
 import 'historique_page.dart';
 import 'produit_card.dart';
 import 'saisie_dialog.dart';
+import '../client/profil_page.dart';
+
 
 class GerantHome extends StatefulWidget {
   const GerantHome({super.key});
@@ -15,7 +17,7 @@ class GerantHome extends StatefulWidget {
 }
 
 class _GerantHomeState extends State<GerantHome> {
-  List<StationGerant> _stations = [];
+  List<StationGerant> _stations = []; 
   int _index = 0; // la station affichée
   bool _loading = true;
   bool _envoi = false;
@@ -47,8 +49,7 @@ class _GerantHomeState extends State<GerantHome> {
   }
 
   void _message(String texte) {
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(texte)));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(texte)));
   }
 
   /// Exécute une modification, puis recharge l'écran
@@ -71,8 +72,7 @@ class _GerantHomeState extends State<GerantHome> {
       champs: [Champ('Exemple : 06h - 22h', s.horaires ?? '')],
     );
     if (valeurs == null) return;
-    await _enregistrer(
-        () => GerantService.modifierHoraires(s.id, valeurs[0]));
+    await _enregistrer(() => GerantService.modifierHoraires(s.id, valeurs[0]));
   }
 
   Future<void> _changerPrix(ProduitGerant p) async {
@@ -80,12 +80,13 @@ class _GerantHomeState extends State<GerantHome> {
       context,
       titre: 'Prix - ${p.nom}',
       champs: [
-        Champ('Prix en FCFA', p.prix?.toStringAsFixed(0) ?? '', nombre: true)
+        Champ('Prix en FCFA', p.prix?.toStringAsFixed(0) ?? '', nombre: true),
       ],
     );
     if (valeurs == null) return;
     await _enregistrer(
-        () => GerantService.modifierPrix(p.id, lireNombre(valeurs[0])!));
+      () => GerantService.modifierPrix(p.id, lireNombre(valeurs[0])!),
+    );
   }
 
   Future<void> _changerStock(ProduitGerant p) async {
@@ -93,15 +94,26 @@ class _GerantHomeState extends State<GerantHome> {
       context,
       titre: 'Stock - ${p.nom}',
       champs: [
-        Champ('Quantité (${p.unite})', p.quantite?.toStringAsFixed(0) ?? '',
-            nombre: true),
-        Champ('Alerte en dessous de', p.seuil?.toStringAsFixed(0) ?? '',
-            nombre: true),
+        Champ(
+          'Quantité (${p.unite})',
+          p.quantite?.toStringAsFixed(0) ?? '',
+          nombre: true,
+        ),
+        Champ(
+          'Alerte en dessous de',
+          p.seuil?.toStringAsFixed(0) ?? '',
+          nombre: true,
+        ),
       ],
     );
     if (valeurs == null) return;
-    await _enregistrer(() => GerantService.modifierStock(
-        p.id, lireNombre(valeurs[0])!, lireNombre(valeurs[1])!));
+    await _enregistrer(
+      () => GerantService.modifierStock(
+        p.id,
+        lireNombre(valeurs[0])!,
+        lireNombre(valeurs[1])!,
+      ),
+    );
   }
 
   Future<void> _livraison(ProduitGerant p) async {
@@ -163,7 +175,8 @@ class _GerantHomeState extends State<GerantHome> {
               leading: const Icon(Icons.local_gas_station),
               title: Text(station.nom),
               subtitle: Text(
-                  '${station.adresse}\nHoraires : ${station.horaires ?? 'non renseignés'}'),
+                '${station.adresse}\nHoraires : ${station.horaires ?? 'non renseignés'}',
+              ),
               isThreeLine: true,
               trailing: IconButton(
                 icon: const Icon(Icons.edit),
@@ -176,8 +189,10 @@ class _GerantHomeState extends State<GerantHome> {
             Card(
               color: Colors.orange.shade100,
               child: ListTile(
-                leading: const Icon(Icons.warning_amber_rounded,
-                    color: Colors.deepOrange),
+                leading: const Icon(
+                  Icons.warning_amber_rounded,
+                  color: Colors.deepOrange,
+                ),
                 title: const Text('Stock sous le seuil'),
                 subtitle: Text(alertes.map((p) => p.nom).join(', ')),
               ),
@@ -188,7 +203,8 @@ class _GerantHomeState extends State<GerantHome> {
               produit: p,
               actif: !_envoi,
               onStatut: (statut) => _enregistrer(
-                  () => GerantService.modifierStatut(p.id, statut)),
+                () => GerantService.modifierStatut(p.id, statut),
+              ),
               onPrix: () => _changerPrix(p),
               onStock: () => _changerStock(p),
               onLivraison: () => _livraison(p),
@@ -206,16 +222,23 @@ class _GerantHomeState extends State<GerantHome> {
         actions: [
           if (_stations.isNotEmpty)
             IconButton(
-              icon: const Icon(Icons.history),
-              tooltip: 'Historique',
+              icon: const Icon(Icons.person_outline),
+              tooltip: 'Mon profil',
               onPressed: () => Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) =>
-                      HistoriquePage(stationId: _stations[_index].id),
-                ),
+                MaterialPageRoute(builder: (_) => const ProfilPage()),
               ),
             ),
+          IconButton(
+            icon: const Icon(Icons.history),
+            tooltip: 'Historique',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => HistoriquePage(stationId: _stations[_index].id),
+              ),
+            ),
+          ),
           IconButton(
             icon: const Icon(Icons.logout),
             tooltip: 'Se déconnecter',

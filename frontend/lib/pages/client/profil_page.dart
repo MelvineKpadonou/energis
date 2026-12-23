@@ -2,6 +2,17 @@ import 'package:flutter/material.dart';
 
 import '../../services/auth_service.dart';
 
+String _libelleRole(String? role) {
+  switch (role) {
+    case 'gerant':
+      return 'Gérant';
+    case 'admin':
+      return 'Administrateur';
+    default:
+      return 'Client';
+  }
+}
+
 class ProfilPage extends StatefulWidget {
   const ProfilPage({super.key});
   @override
@@ -120,7 +131,7 @@ class _ProfilPageState extends State<ProfilPage> {
                   style: Theme.of(context).textTheme.titleMedium,
                 ),
                 const SizedBox(height: 4),
-                const Chip(label: Text('Client')),
+                Chip(label: Text(_libelleRole(user?.role))),
               ],
             ),
           ),

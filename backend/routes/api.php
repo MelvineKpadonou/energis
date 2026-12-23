@@ -42,3 +42,6 @@ Route::middleware('auth:sanctum')->group(function () {
 
 // Interface administrateur
 require __DIR__.'/admin.php';
+
+// Interface gérant
+require __DIR__.'/gerant.php';
